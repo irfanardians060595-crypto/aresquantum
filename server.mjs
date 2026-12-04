@@ -322,7 +322,7 @@ createServer(async (req, res) => {
   } catch (error) {
     sendJson(res, 502, { error: String(error?.message || 'Proxy or file error') });
   }
-}).listen(port, '127.0.0.1', () => {
+}).listen(port, '0.0.0.0', () => {
   console.log(`Ares Quantum preview running at http://127.0.0.1:${port}`);
   console.log(`Entangle Core API: ${entangleBase}`);
   console.log(`Elysium Mainnet RPC: ${rpcProviders[0]?.url} (chain 99901, read-only)`);
