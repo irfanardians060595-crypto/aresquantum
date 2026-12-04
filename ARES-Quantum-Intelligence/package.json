@@ -1,0 +1,14 @@
+{
+  "name": "ares-quantum-intelligence",
+  "version": "0.7.9",
+  "private": true,
+  "type": "module",
+  "description": "Ares Quantum: quantum ecosystem EDA, GitHub project intelligence, OpenAlex research signals, and live Elysium Mainnet telemetry.",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check assets/js/app.js && node --check assets/js/config.js && node --check assets/js/quantum-background.js && node --check assets/js/token-config.js && node --check assets/js/ares-motion.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
