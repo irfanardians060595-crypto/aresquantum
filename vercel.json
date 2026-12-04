@@ -1,13 +1,38 @@
 {
   "version": 2,
-  "rewrites": [
+  "builds": [
     {
-      "source": "/proxy/:path*",
-      "destination": "/api/proxy/:path*"
+      "src": "api/[...path].js",
+      "use": "@vercel/node"
     },
     {
-      "source": "/healthz",
-      "destination": "/api/healthz"
+      "src": "index.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "assets/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "licenses/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/proxy/(.*)",
+      "dest": "/api/proxy/$1"
+    },
+    {
+      "src": "/healthz",
+      "dest": "/api/healthz"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
     }
   ]
 }
