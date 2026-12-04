@@ -113,7 +113,7 @@ ELYSIUM_RPC_FALLBACK_URL=https://rpc.elysium.kinetiq.xyz
 ```text
 ARES-Quantum-Intelligence/
 ├── index.html
-├── server.mjs
+├── ares-server.mjs
 ├── package.json
 ├── .env.example
 ├── START-ARES-QUANTUM.bat

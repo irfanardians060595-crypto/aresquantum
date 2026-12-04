@@ -1,12 +1,12 @@
 {
   "name": "ares-quantum-intelligence",
-  "version": "0.7.12",
+  "version": "0.7.13",
   "private": true,
   "type": "module",
-  "description": "Ares Quantum Intelligence Platform with explicit Vercel API routes.",
+  "description": "Ares Quantum Intelligence Platform with Vercel API routes and renamed local server module.",
   "scripts": {
-    "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check assets/js/app.js && node --check assets/js/config.js && node --check assets/js/quantum-background.js && node --check assets/js/token-config.js && node --check assets/js/ares-motion.js && node --check api/healthz.js && node --check api/proxy/[...path].js"
+    "start": "node ares-server.mjs",
+    "check": "node --check ares-server.mjs && node --check assets/js/app.js && node --check assets/js/config.js && node --check assets/js/quantum-background.js && node --check assets/js/token-config.js && node --check assets/js/ares-motion.js && node --check api/healthz.js && node --check api/proxy/[...path].js"
   },
   "engines": {
     "node": ">=20"

@@ -15,7 +15,7 @@ This adapter keeps the original v0.7.9 application UI and local Node server beha
 - Install Command: `npm install`
 - Start Command: leave empty (Vercel Functions are invoked per request)
 
-Do not configure `server.mjs` as a Vercel function entry point. It is an imported module for the API handlers and remains the local preview server when running `npm start` outside Vercel.
+Do not configure `ares-server.mjs` as a Vercel function entry point. It is an imported module for the API handlers and remains the local preview server when running `npm start` outside Vercel.
 
 ## Verify after deployment
 - `GET /healthz` should return JSON with `ok: true`.

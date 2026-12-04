@@ -16,7 +16,7 @@ if not errorlevel 1 (
 )
 where node >nul 2>nul
 if %errorlevel%==0 (
-  start "Ares Quantum Server" cmd /k "set PORT=!PORT!&& node server.mjs"
+  start "Ares Quantum Server" cmd /k "set PORT=!PORT!&& node ares-server.mjs"
   timeout /t 2 /nobreak >nul
   start "" http://127.0.0.1:!PORT!
   echo.

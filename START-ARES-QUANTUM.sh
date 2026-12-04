@@ -11,4 +11,4 @@ while (echo >/dev/tcp/127.0.0.1/"$PORT") >/dev/null 2>&1; do
 done
 export PORT
 echo "Ares Quantum is available at http://127.0.0.1:${PORT}"
-node server.mjs
+node ares-server.mjs

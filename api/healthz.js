@@ -1,4 +1,4 @@
-import { handleRequest } from '../server.mjs';
+import { handleRequest } from '../ares-server.mjs';
 
 export default async function healthz(req, res) {
   req.url = '/api/healthz';
