@@ -299,33 +299,49 @@ async function proxyElysium(req, res) {
   sendJson(res, 502, { error: lastError?.message || 'All Elysium RPC providers failed' });
 }
 
-createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   try {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-    if (url.pathname.startsWith('/proxy/entangle/')) {
+    // Vercel rewrites public /proxy/* and /healthz paths into /api/* Functions.
+    const pathname = url.pathname.replace(/^\/api(?=\/)/, '');
+    if (pathname.startsWith('/proxy/entangle/')) {
       if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }); res.end('Method not allowed'); return; }
-      await proxyEntangle(req, res, url.pathname, url.search);
+      await proxyEntangle(req, res, pathname, url.search);
       return;
     }
-    if (url.pathname.startsWith('/proxy/github/')) { await proxyGithub(req, res, url); return; }
-    if (url.pathname === '/proxy/research/papers') { if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }); res.end('Method not allowed'); return; } await proxyOpenAlex(res); return; }
-    if (url.pathname === '/proxy/elysium') { await proxyElysium(req, res); return; }
-    if (url.pathname === '/healthz') { sendJson(res, 200, { ok: true, app: 'Ares Quantum', chainId: 99901, rpc: 'read-only' }); return; }
+    if (pathname.startsWith('/proxy/github/')) { url.pathname = pathname; await proxyGithub(req, res, url); return; }
+    if (pathname === '/proxy/research/papers') { if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }); res.end('Method not allowed'); return; } await proxyOpenAlex(res); return; }
+    if (pathname === '/proxy/elysium') { await proxyElysium(req, res); return; }
+    if (pathname === '/healthz') { sendJson(res, 200, { ok: true, app: 'Ares Quantum', chainId: 99901, rpc: 'read-only' }); return; }
 
-    let pathname = decodeURIComponent(url.pathname);
-    if (pathname.endsWith('/')) pathname += 'index.html';
-    const file = resolve(root, `.${pathname}`);
-    if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403); res.end('Forbidden'); return; }
-    const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(body);
+    // Vercel serves static assets from its CDN. Keep the original local
+    // preview behavior so `npm start` still serves index.html and assets.
+    if (!process.env.VERCEL) {
+      let staticPath = decodeURIComponent(url.pathname);
+      if (staticPath.endsWith('/')) staticPath += 'index.html';
+      const file = resolve(root, `.${staticPath}`);
+      if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403); res.end('Forbidden'); return; }
+      const body = await readFile(file);
+      res.writeHead(200, { 'Content-Type': types[extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+      res.end(body);
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'ARES API route not found' }));
   } catch (error) {
     sendJson(res, 502, { error: String(error?.message || 'Proxy or file error') });
   }
-}).listen(port, '0.0.0.0', () => {
-  console.log(`Ares Quantum preview running at http://127.0.0.1:${port}`);
-  console.log(`Entangle Core API: ${entangleBase}`);
-  console.log(`Elysium Mainnet RPC: ${rpcProviders[0]?.url} (chain 99901, read-only)`);
-  console.log('GitHub Search API fallback: enabled (add GITHUB_TOKEN to .env to increase API quota).');
-  console.log('Press Ctrl+C to stop.');
-});
+}
+
+// Local development keeps the original single-process server. On Vercel, the
+// exported handler is invoked as a serverless Function and static files use the CDN.
+if (!process.env.VERCEL) {
+  createServer(handleRequest).listen(port, '0.0.0.0', () => {
+    console.log(`Ares Quantum preview running at http://0.0.0.0:${port}`);
+    console.log(`Entangle Core API: ${entangleBase}`);
+    console.log(`Elysium Mainnet RPC: ${rpcProviders[0]?.url} (chain 99901, read-only)`);
+    console.log('GitHub Search API fallback: enabled (add GITHUB_TOKEN to .env to increase API quota).');
+    console.log('Press Ctrl+C to stop.');
+  });
+}
+

@@ -170,3 +170,8 @@ The top navigation is centered. The Overview ARES QUANTUM title uses Oxanium wit
 
 ### v0.7.9 title marquee
 The Overview `ARES QUANTUM` headline now travels continuously from right to left in a seamless loop, with a metallic silver light sweep. The title stays clipped within its own heading lane and honors reduced-motion preferences.
+
+
+## Vercel deployment adapter (v0.7.10)
+
+This repository includes a Vercel adapter in `api/` and `vercel.json`. See `DEPLOY-VERCEL.md` for deployment settings. The locked v0.7.9 release archive is preserved separately and unchanged.
